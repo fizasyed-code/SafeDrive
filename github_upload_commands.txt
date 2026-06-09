@@ -1,0 +1,8 @@
+# Replace with your GitHub repository URL before running.
+
+git init
+git add README.md requirements.txt .gitignore .gitattributes safedrive_diffusion.ipynb
+git commit -m "Add SafeDrive diffusion notebook"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git push -u origin main

@@ -1,0 +1,25 @@
+# Core deep learning
+torch
+torchvision
+diffusers
+transformers
+accelerate
+safetensors
+
+# Data and image processing
+numpy
+pandas
+pillow
+opencv-python
+scikit-image
+scikit-learn
+
+# Metrics and visualization
+lpips
+matplotlib
+tqdm
+tabulate
+
+# Notebook
+jupyter
+ipykernel
