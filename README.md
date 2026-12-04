@@ -1,10 +1,24 @@
-# SafeDrive Diffusion
+# SafeDrive
 
-SafeDrive Diffusion is a Jupyter Notebook workflow for generating and evaluating adverse-weather driving scenes using geometry-aware diffusion augmentation. The notebook is organized around Cityscapes and ACDC-style autonomous-driving data and includes preprocessing, diffusion-based weather synthesis, evaluation, baseline training, and comparative robustness analysis.
+**SafeDrive: Improving Adverse-Weather Robustness in Autonomous Driving via Geometry-Aware Diffusion Augmentation**  
+Syeda Fiza Rubab, Arslan Abdul Ghaffar, Ingyu Lee, and Gyu Sang Choi  
+**CVPR Workshop on Autonomous Driving 2026**
 
-> Original notebook outputs were removed so the notebook can be uploaded to GitHub safely.
+[Read the paper](https://openaccess.thecvf.com/content/CVPR2026W/WAD/html/Rubab_SafeDrive_Improving_Adverse-Weather_Robustness_in_Autonomous_Driving_via_Geometry-Aware_Diffusion_CVPRW_2026_paper.html)
 
-## Project workflow
+## Overview
+
+SafeDrive investigates geometry-aware diffusion augmentation for visual perception under adverse weather. This repository contains a Jupyter Notebook workflow for generating and evaluating driving scenes, organized around Cityscapes and ACDC-style data.
+
+The workflow covers preprocessing, depth/canny conditioning, synthetic fog/rain/night generation, baseline and augmented-model evaluation, and visual reporting.
+
+## Repository status
+
+The public repository includes [safedrive_diffusion.ipynb](safedrive_diffusion.ipynb), with saved outputs removed. Datasets, trained checkpoints, and generated experiment outputs are not included.
+
+**Reproducibility status:** the repository does not include saved experiment outputs or a verified reproduction record. Dependencies are unpinned, and the notebook contains CUDA-specific cells. Configure the environment and data paths before running it; the opening commands below do not establish reproduction of the paper's results.
+
+## Workflow
 
 ```mermaid
 flowchart LR
@@ -13,68 +27,57 @@ flowchart LR
     C --> D[ControlNet depth/canny conditioning]
     D --> E[Synthetic fog / rain / night generation]
     E --> F[Realism and domain-shift metrics]
-    F --> G[Baseline and WeatherAug training]
-    G --> H[In-domain and OOD evaluation]
-    H --> I[Tables, panels, and journal-ready visuals]
+    F --> G[Baseline and augmented-model training]
+    G --> H[In-domain and adverse-weather evaluation]
+    H --> I[Tables and visual comparisons]
 ```
 
-## Repository contents
+## Public repository contents
 
 ```text
 .
-├── safedrive_diffusion.ipynb   # cleaned notebook without heavy outputs
-├── requirements.txt            # Python dependencies
-├── .gitignore                  # excludes datasets, checkpoints, outputs, and caches
-└── README.md                   # project description and usage guide
+├── .gitattributes
+├── .gitignore
+├── README.md
+├── github_upload_commands.txt
+├── requirements.txt
+└── safedrive_diffusion.ipynb
 ```
 
-## Main notebook phases
+`github_upload_commands.txt` contains repository upload notes; it is not needed to run the notebook.
 
-1. **Preprocessing**
-   - Builds Cityscapes RGB / segmentation / disparity triplets.
-   - Creates resized cached data for faster training and inference.
-   - Generates ACDC file lists for later evaluation.
+## Setup and opening the notebook
 
-2. **Weather synthesis**
-   - Uses Stable Diffusion 1.5 with ControlNet depth/canny conditioning.
-   - Generates synthetic fog, rain, and night driving images.
-
-3. **Realism and domain-shift evaluation**
-   - Computes metrics such as FID, LPIPS, SSIM, and t-SNE visualizations.
-   - Produces paper-ready comparison panels.
-
-4. **Training and evaluation**
-   - Includes baseline and WeatherAug training/evaluation flows.
-   - Evaluates in-domain Cityscapes and out-of-domain ACDC fog/rain/night conditions.
-
-5. **Explainability and reporting**
-   - Produces visual panels, tables, and journal-style evaluation outputs.
-
-## Installation
-
-Create and activate a virtual environment:
+The notebook metadata records **Python 3.10.19** with a Python 3 kernel. The dependency file includes Jupyter and ipykernel. Create a virtual environment from the repository root:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate      # macOS/Linux
-# .venv\Scripts\activate       # Windows PowerShell
 ```
 
-Install dependencies:
+Activate it using the command for your shell:
 
 ```bash
-pip install -r requirements.txt
+# macOS / Linux
+source .venv/bin/activate
 ```
 
-Start Jupyter:
+```powershell
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the listed dependencies, then open the notebook:
 
 ```bash
-jupyter notebook safedrive_diffusion.ipynb
+python -m pip install -r requirements.txt
+python -m notebook safedrive_diffusion.ipynb
 ```
 
-## Dataset preparation
+Open the notebook from the repository root: its data and output paths are resolved relative to the working directory. Review the configuration and model access requirements before running cells. Several generation and training cells explicitly select CUDA or use CUDA autocasting, so CPU execution requires adaptations. The repository does not specify a tested dependency lockfile or minimum GPU memory.
 
-This repository does **not** include large datasets. Download datasets separately and place them under:
+## Data and models
+
+Obtain the datasets separately under their respective access and usage terms. The documented data layout is:
 
 ```text
 data/
@@ -85,62 +88,34 @@ data/
 └── acdc/
 ```
 
-Expected Cityscapes archive examples used by the notebook include:
+The workflow refers to the Cityscapes archives `leftImg8bit_trainvaltest.zip`, `gtFine_trainvaltest.zip`, and `disparity_trainvaltest.zip`. Check and update the notebook's actual paths for your environment.
 
-```text
-leftImg8bit_trainvaltest.zip
-gtFine_trainvaltest.zip
-disparity_trainvaltest.zip
-```
-
-Generated files will be written mainly to:
-
-```text
-results/
-outputs/
-checkpoints/
-```
-
-These folders are ignored by Git because they can become very large.
-
-## Model notes
-
-The notebook uses Hugging Face Diffusers models such as:
+The documented model dependencies include:
 
 - `runwayml/stable-diffusion-v1-5`
 - `lllyasviel/sd-controlnet-depth`
 - `lllyasviel/sd-controlnet-canny`
 
-Some models may require accepting a license or logging in with a Hugging Face token.
+Model availability, authentication, and license requirements depend on the provider. Keep credentials out of notebooks and committed files.
 
-## Recommended GitHub upload steps
+Generated data, results, and checkpoints are expected under directories such as `results/`, `outputs/`, and `checkpoints/`; these are excluded from normal Git tracking by the repository's ignore rules.
 
-```bash
-git init
-git add README.md requirements.txt .gitignore safedrive_diffusion.ipynb
-git commit -m "Add SafeDrive diffusion notebook"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-git push -u origin main
-```
+## Evaluation scope
 
-Replace `YOUR_USERNAME` and `YOUR_REPOSITORY` with your GitHub account and repository name.
+The workflow covers Cityscapes in-domain evaluation and ACDC fog/rain/night evaluation, together with image comparison and domain-shift analysis. See the published paper for the experimental protocol and reported findings. No reproduced metrics are claimed for this public notebook release.
 
-## Important GitHub size warning
-
-Do not upload the original notebook with saved outputs. The original file is large because it contains embedded notebook outputs. Use the cleaned notebook in this repository instead.
-
-For very large files such as trained checkpoints or sample datasets, use external storage, GitHub Releases, or Git LFS instead of normal Git tracking.
-
-## Suggested citation
-
-If this repository is related to a paper, add your BibTeX citation here after publication.
+## Citation
 
 ```bibtex
-@misc{safedrive_diffusion,
-  title  = {SafeDrive Diffusion: Geometry-Aware Diffusion Augmentation for Adverse-Weather Driving},
-  author = {Your Name and Coauthors},
-  year   = {2026},
-  note   = {GitHub repository}
+@inproceedings{rubab2026safedrive,
+  title = {SafeDrive: Improving Adverse-Weather Robustness in Autonomous Driving via Geometry-Aware Diffusion Augmentation},
+  author = {Syeda Fiza Rubab and Arslan Abdul Ghaffar and Ingyu Lee and Gyu Sang Choi},
+  booktitle = {CVPR Workshop on Autonomous Driving},
+  year = {2026},
+  url = {https://openaccess.thecvf.com/content/CVPR2026W/WAD/html/Rubab_SafeDrive_Improving_Adverse-Weather_Robustness_in_Autonomous_Driving_via_Geometry-Aware_Diffusion_CVPRW_2026_paper.html}
 }
 ```
+
+## License
+
+A repository license has not been specified. Datasets, pretrained models, and the published paper remain subject to their respective terms.
